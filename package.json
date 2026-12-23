@@ -1,0 +1,16 @@
+{
+  "name": "teardown-lab-music-box",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Teardown Lab - interactive 3D mechanical music box showcase",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "devDependencies": {
+    "@rollup/plugin-node-resolve": "^16.0.0",
+    "@rollup/plugin-terser": "^0.4.4",
+    "rollup": "^4.30.0",
+    "three": "0.188.0"
+  }
+}

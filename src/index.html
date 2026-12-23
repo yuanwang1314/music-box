@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>机械八音盒 · TEARDOWN LAB</title>
+  <meta name="description" content="可交互的 3D 机械八音盒拆解展示：旋转观察、爆炸拆解、剖视发条、慢放单步看音钉拨齿，听它奏出三首曲子。">
+  <meta name="theme-color" content="#07090d">
+  <!-- 分享卡片（微信/QQ/Telegram/Slack 等抓取） -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="TEARDOWN LAB · 机械拆解馆">
+  <meta property="og:title" content="机械八音盒 · TEARDOWN LAB">
+  <meta property="og:description" content="一枚音筒，三十六齿，把时间拨成旋律。可旋转、可爆炸拆解、可剖视的 3D 机械八音盒，还能真的奏出三首曲子。">
+  <meta property="og:url" content="https://yuanwang1314.github.io/music-box/">
+  <meta property="og:image" content="https://yuanwang1314.github.io/music-box/og-cover.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="机械八音盒 · TEARDOWN LAB">
+  <meta name="twitter:description" content="可旋转、可爆炸拆解、可剖视的 3D 机械八音盒，还能真的奏出三首曲子。">
+  <meta name="twitter:image" content="https://yuanwang1314.github.io/music-box/og-cover.jpg">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0e13'/%3E%3Ccircle cx='32' cy='32' r='15' fill='none' stroke='%23e6b566' stroke-width='5' stroke-dasharray='6 4'/%3E%3Ccircle cx='32' cy='32' r='7' fill='%23e6b566'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app" data-status="idle">
+    <!-- 顶部导航栏 -->
+    <header class="topbar">
+      <div class="brand">
+        TEARDOWN LAB
+        <span class="brand-cn">拆解实验室</span>
+      </div>
+      <div class="topbar-center">
+        EXHIBIT 01 · 机械八音盒
+        <span class="topbar-cn">CYLINDER MUSIC BOX</span>
+      </div>
+      <div class="topbar-status">
+        <i class="status-indicator"></i>
+        <span id="status-text">待机</span>
+      </div>
+    </header>
+
+    <!-- 主工作区 -->
+    <div class="workspace">
+      <!-- 左侧展品栏 -->
+      <aside class="rail">
+        <div class="rail-title">
+          展品
+          <span class="rail-title-en">EXHIBITS</span>
+        </div>
+        <button class="exhibit-item is-active" type="button">
+          <em class="exhibit-num">01</em>
+          <div class="exhibit-info">
+            <b class="exhibit-name">机械八音盒</b>
+            <span class="exhibit-sub">36-NOTE COMB · 3 TUNES</span>
+          </div>
+          <i class="exhibit-status">●</i>
+        </button>
+        <button class="exhibit-item is-coming" type="button" disabled>
+          <em class="exhibit-num">02</em>
+          <div class="exhibit-info">
+            <b class="exhibit-name">蒸汽机</b>
+            <span class="exhibit-sub">STEAM ENGINE</span>
+          </div>
+          <i class="exhibit-status">筹备中</i>
+        </button>
+        <button class="exhibit-item is-coming" type="button" disabled>
+          <em class="exhibit-num">03</em>
+          <div class="exhibit-info">
+            <b class="exhibit-name">相机快门</b>
+            <span class="exhibit-sub">CAMERA SHUTTER</span>
+          </div>
+          <i class="exhibit-status">筹备中</i>
+        </button>
+        <div class="rail-note">
+          拖拽旋转 · 滚轮缩放 · 点击零件<br>
+          空格 播放 · E 爆炸 · X 剖视 · T 导览
+        </div>
+      </aside>
+
+      <!-- 中央 3D 舞台 -->
+      <main class="stage" id="stage">
+        <canvas id="stage-canvas"></canvas>
+        <div class="stage-grid"></div>
+        
+        <!-- 舞台标题区 -->
+        <div class="stage-head">
+          <span class="stage-kicker">EXHIBIT 01 / 2026</span>
+          <h1 class="stage-title">机械八音盒</h1>
+          <p class="stage-desc">一枚音筒，三十六齿，把时间拨成旋律。</p>
+        </div>
+
+        <!-- 舞台元数据 -->
+        <div class="stage-meta">
+          <span id="tune-now">铃儿响叮当</span>
+          <span class="meta-sep">·</span>
+          <span class="meta-item">36 音梳</span>
+          <span class="meta-sep">·</span>
+          <span class="meta-item">发条驱动</span>
+        </div>
+
+        <!-- 零件标注层 -->
+        <div id="labels" class="labels-layer"></div>
+
+        <!-- 导览说明浮层 -->
+        <div id="tour-caption" class="tour-caption" hidden>
+          <div class="tour-kicker">
+            <span id="tour-step">01 / 06</span>
+            GUIDED TOUR
+          </div>
+          <h3 id="tour-title"></h3>
+          <p id="tour-text"></p>
+          <div class="tour-progress">
+            <i id="tour-bar"></i>
+          </div>
+        </div>
+
+        <!-- 加载指示器 -->
+        <div id="loading" class="loading">
+          <div class="loading-ring"></div>
+          <p class="loading-text">正在装配机芯…</p>
+        </div>
+
+        <!-- 操作提示 -->
+        <div class="stage-hint">
+          拖拽旋转 · 滚轮缩放 · 点击零件查看档案
+        </div>
+      </main>
+
+      <!-- 右侧控制面板 -->
+      <aside class="panel">
+        <!-- 曲目选择 -->
+        <section class="panel-block">
+          <div class="panel-head">
+            <span class="kicker">PROGRAM</span>
+            <h2 class="panel-title">曲目</h2>
+          </div>
+          <div id="tune-list" class="tune-list"></div>
+        </section>
+
+        <!-- 实时数据 -->
+        <section class="panel-block">
+          <div class="panel-head">
+            <span class="kicker">TELEMETRY</span>
+            <h2 class="panel-title">实时数据</h2>
+            <span class="live-dot"></span>
+          </div>
+          <div class="stats-grid">
+            <div class="stat">
+              <span class="stat-label">音筒转速</span>
+              <b id="stat-rpm">0.00</b>
+              <i class="stat-unit">RPM</i>
+            </div>
+            <div class="stat">
+              <span class="stat-label">音筒转角</span>
+              <b id="stat-angle">0°</b>
+              <i class="stat-unit">DEG</i>
+            </div>
+            <div class="stat">
+              <span class="stat-label">当前音符</span>
+              <b id="stat-note">—</b>
+              <i id="stat-freq" class="stat-unit">— Hz</i>
+            </div>
+            <div class="stat">
+              <span class="stat-label">已拨音</span>
+              <b id="stat-plucks">0</b>
+              <i class="stat-unit">NOTES</i>
+            </div>
+          </div>
+          <div class="torque-row">
+            <span class="torque-label">发条储能</span>
+            <div class="torque-bar">
+              <i id="stat-torque-bar"></i>
+            </div>
+            <b id="stat-torque">82%</b>
+          </div>
+          <div class="viz-grid">
+            <div class="viz">
+              <span class="viz-label">音符序列</span>
+              <canvas id="roll-canvas"></canvas>
+            </div>
+            <div class="viz">
+              <span class="viz-label">音波</span>
+              <canvas id="scope-canvas"></canvas>
+            </div>
+          </div>
+        </section>
+
+        <!-- 零件档案 -->
+        <section class="panel-block">
+          <div class="panel-head">
+            <span class="kicker">COMPONENT</span>
+            <h2 class="panel-title">零件档案</h2>
+          </div>
+          <div id="part-card" class="part-card">
+            <div class="part-empty">
+              点击 3D 零件或标注，查看它的名字与作用
+            </div>
+          </div>
+        </section>
+      </aside>
+    </div>
+
+    <!-- 底部控制栏 -->
+    <footer class="dock">
+      <div class="dock-group">
+        <button id="btn-play" class="dock-btn primary" type="button" data-playing="false">
+          <svg class="icon-play" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M8 5v14l11-7z"/>
+          </svg>
+          <svg class="icon-pause" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+          </svg>
+          <span class="label-play">演奏</span>
+          <span class="label-pause">暂停</span>
+        </button>
+        <button id="btn-step" class="dock-btn" type="button">单步</button>
+        <div id="speed-group" class="speed-group">
+          <button data-speed="1" type="button" class="is-active">1×</button>
+          <button data-speed="0.25" type="button">¼×</button>
+          <button data-speed="0.1" type="button">⅒×</button>
+        </div>
+      </div>
+      <div class="dock-group">
+        <button id="btn-explode" class="dock-btn" type="button" aria-pressed="false">爆炸拆解</button>
+        <div class="explode-wrap">
+          <input id="explode-slider" type="range" min="0" max="100" step="1" value="0" aria-label="爆炸拆解程度">
+          <span id="explode-value">0%</span>
+        </div>
+        <button id="btn-cutaway" class="dock-btn" type="button" aria-pressed="false">剖视</button>
+        <button id="btn-labels" class="dock-btn" type="button" aria-pressed="true">标注</button>
+        <button id="btn-sound" class="dock-btn" type="button" aria-pressed="true">音效</button>
+        <button id="btn-wind" class="dock-btn" type="button">上弦</button>
+      </div>
+      <div class="dock-group">
+        <button id="btn-tour" class="dock-btn accent" type="button" data-touring="false">
+          <span class="label-tour">自动导览</span>
+          <span class="label-stop-tour">停止导览</span>
+        </button>
+        <button id="btn-reset" class="dock-btn" type="button">重置</button>
+      </div>
+    </footer>
+  </div>
+  <script src="app.js" defer></script>
+</body>
+</html>
